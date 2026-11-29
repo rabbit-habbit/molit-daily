@@ -239,7 +239,12 @@ const R_DEST = {
   //   드러나지 않는다. 바꿔야 하면 예스24에서 새 링크를 받아 통째로 교체한다.
   book: "https://link.yes24.com/a/LdOL9rzKu3",
 
-  taling: "https://www.taling.me/mkt/rabbit_2",
+  // 2026-11-29 go.rabbit-habbit.workers.dev 경유로 교체.
+  // 코드를 새로 파지 않고 목적지만 바꾼 이유: go/taling의 302 목적지가
+  // www.taling.me/mkt/rabbit_2로 종전과 **바이트까지 같다.** 중간에 집계
+  // 한 단이 끼었을 뿐 클릭의 뜻이 달라지지 않아 과거 숫자와 이어서 읽힌다.
+  // (목적지가 실제로 달라지는 경우에는 코드를 새로 판다. 아래 mf_* 참고)
+  taling: "https://go.rabbit-habbit.workers.dev/taling?src=brief",
 
   // 머니프리랩 1기 신청 페이지 (2026-10-20 모집 개시).
   // mf_kakao(무료 채널 추가)와 계열을 절대 합치지 않는다. 무료 클릭률과
@@ -252,6 +257,21 @@ const R_DEST = {
   // 이건 1기를 치른 뒤의 2기 대기라, 한 코드에 담으면 그 숫자가 어느
   // 캠페인 것인지 날짜를 외워야만 읽힌다.
   mf_wait2: "https://pf.kakao.com/_RBZrX/friend",
+
+  // ── 머니프리랩 3기 (2026-11-29부터) ───────────────────────────────
+  // 2기 마감. 3기 모집이 열리기 전까지는 다시 무료 알림 대기다.
+  //
+  // mf_wait2를 고쳐 쓰지 않고 코드를 새로 판다. 목적지(카톡 채널)는 같지만
+  // 받는 알림이 2기 것이 아니라 3기 것이다. 한 코드에 담으면 "mf_wait2
+  // 40클릭"이 어느 기수 대기 숫자인지 날짜를 외워야만 읽힌다.
+  // 같은 이유로 mf_kakao(1기 출시 전)·mf_wait2(2기 대기)는 손대지 않는다.
+  mf_wait3: "https://go.rabbit-habbit.workers.dev/pf?src=brief",
+
+  // 3기 모집 기간에 쓸 신청 페이지. 아직 사다리·트리거에 걸지 않았고,
+  // 모집이 열리면 products.py에서 code를 mf_wait3 → mf_sale3으로 바꾼다.
+  // 무료 알림 클릭률과 유료 신청 클릭률을 절대 같은 코드에 섞지 않는다.
+  // 섞으면 전환 시점에 "성과가 반토막 났다"가 나온다(1기 때 데인 자리).
+  mf_sale3: "https://go.rabbit-habbit.workers.dev/mfl?src=brief",
 };
 
 // 허용값. 여기 없는 값이 오면 목적지는 정상 처리하되 ok=0으로 남겨
