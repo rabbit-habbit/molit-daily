@@ -94,6 +94,19 @@ def exchange_code(code: str) -> dict:
     return tokens
 
 
+def _mask(secret: str) -> None:
+    """Actions 로그에서 이 값을 ***로 가린다.
+
+    Secret으로 넣은 값은 Actions가 알아서 가리지만, **실행 중에 새로 받은**
+    토큰은 모르는 값이라 그냥 찍힌다. 이 저장소는 공개라 Actions 로그도
+    공개다. 2026-12-05에 교체된 refresh_token이 평문으로 남아 폐기해야
+    했다 - 경제 쪽은 2026-10-20에 같은 일을 겪고 고쳤는데 여기로 옮기지
+    않은 것이 원인이었다.
+    """
+    if secret and os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::add-mask::{secret}", flush=True)
+
+
 def _load_tokens() -> Optional[dict]:
     if not TOKENS_PATH.exists():
         return None
@@ -143,12 +156,25 @@ def refresh_access_token() -> dict:
     stored["access_token"] = new["access_token"]
     stored["expires_in"] = new.get("expires_in")
     if "refresh_token" in new:
-        # 카카오는 refresh_token이 1개월 미만 남으면 자동 갱신해줌
+        # 카카오는 refresh_token이 1개월 미만 남으면 자동 갱신해주고
+        # **옛 토큰을 버린다.** 그래서 교체된 날은 정상 발송되고 그 다음
+        # 실행부터 KOE322로 끊긴다.
+        # ★ 토큰 값은 어디에도 찍지 않는다. 공개 저장소의 Actions 로그가 남는다.
+        rotated = new["refresh_token"]
+        _mask(rotated)
         logger.warning(
-            "⚠️  새 refresh_token 발급됨. GitHub Secret 갱신 권장:\n   gh secret set KAKAO_REFRESH_TOKEN --body '%s'",
-            new["refresh_token"],
+            "⚠️  refresh_token이 교체됐습니다. Secret을 갱신하지 않으면 "
+            "다음 실행부터 카톡이 끊깁니다."
         )
-        stored["refresh_token"] = new["refresh_token"]
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(
+                "::error title=카카오 refresh_token 교체됨::"
+                "KAKAO_REFRESH_TOKEN을 재발급해 이 저장소와 kyungje-daily "
+                "양쪽 Secret에 넣으세요. 다음 실행부터 끊깁니다. "
+                "토큰 값은 로그에 찍지 않으므로 여기서 복사할 수 없습니다.",
+                flush=True,
+            )
+        stored["refresh_token"] = rotated
         stored["refresh_token_expires_in"] = new.get("refresh_token_expires_in")
     _save_tokens(stored)
     return new
