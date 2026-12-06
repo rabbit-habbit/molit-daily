@@ -77,11 +77,30 @@ jobs:
           TODAY=$(date +%F)
           if [ -f "docs/archive/${TODAY}.html" ]; then
             echo "existed=true" >> "$GITHUB_OUTPUT"
+            echo "ℹ️  ${TODAY} 브리핑이 이미 있습니다 - 파이프라인을 건너뜁니다 (발행된 내용 덮어쓰기 방지)"
           else
             echo "existed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Run pipeline (scan → select → PDF → Claude → render → push)
+        # ★ 오늘 아카이브가 이미 있으면 돌리지 않는다.
+        #
+        # 이 단계에 조건이 없던 동안, 늦게 뜬 백업 cron이 **이미 발행된 날의
+        # 파일을 다시 썼다.** 아침에 고른 5건은 state/reported.json에 찍혀
+        # 있으므로 파이프라인은 다음 5건을 골라 같은 날짜 파일을 덮어쓴다.
+        # 링크는 main의 파일을 그때그때 가져오고 5일간 살아 있어서, 구독자가
+        # 오후에 누르면 아침 그룹톡에서 안내한 것과 다른 브리핑을 본다.
+        # 2026-10-10부터 12-05까지 매주 그랬다 (12/5: 08:40에 5건 발행 →
+        # 13:44에 전혀 다른 5건으로 교체. publ 아티클에는 아침 5건이 남아
+        # 아티클과 링크 내용이 서로 달랐다).
+        #
+        # 위 "Check existing archive"는 세고 있었지만 publ 트리거만 막았다.
+        # **세어놓고 안 쓴 것이 문제였다** - 경제 쪽 아티클 중복(before_count)과
+        # 같은 모양이다.
+        #
+        # 백업 cron의 역할은 깨지지 않는다. 1차가 아카이브를 쓰기 전에 죽으면
+        # existed=false라서 그대로 돈다.
+        if: steps.pre.outputs.existed != 'true'
         run: python pipeline/run.py --push
 
       - name: Detect publish
