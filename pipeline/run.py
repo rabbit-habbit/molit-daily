@@ -32,6 +32,11 @@ sys.path.insert(0, str(ROOT))
 
 from pipeline import export_inline, molit_client, notify_email, notify_kakao, render_report, signed_link  # noqa: E402
 from pipeline import summarize as sm  # noqa: E402
+from pipeline.select_rules import (  # noqa: E402
+    CORE_TOPIC_RE,
+    _is_core,
+    _promote_overwhelming,
+)
 
 load_dotenv(override=True)
 logger = logging.getLogger(__name__)
@@ -63,16 +68,8 @@ MIN_ITEMS = int(os.environ.get("MIN_ITEMS", "2"))
 EXCLUDE_TITLE_RE = os.environ.get(
     "EXCLUDE_TITLE_RE", r"^\[(장관|차관|위원장)?동정\]|^\[인사\]"
 )
-# 핵심 관심 주제 — max_items 초과로 잘라낼 때 이 주제가 조회수와 무관하게 우선.
-# (독자가 브리핑을 구독하는 이유: 대출·부동산·공급)
-CORE_TOPIC_RE = re.compile(
-    r"주택|부동산|공급|청약|분양|전세|임대|대출|보증|기금|택지|재건축|재개발"
-    r"|정비사업|미분양|디딤돌|버팀목|공시가"
-)
-
-
-def _is_core(row) -> bool:
-    return bool(CORE_TOPIC_RE.search(row.title) or row.field_name == "주택토지")
+# 선정 규칙(핵심주제·조회수 압도 보장)은 pipeline/select_rules.py에 있다.
+# 테스트에서 run.py를 import하면 anthropic·playwright까지 끌려와 느리다.
 
 
 def _kst_now() -> datetime:
@@ -208,6 +205,25 @@ def run(
     ]
     # 대출·부동산·공급 주제 우선, 그 안에서 조회수 내림차순
     candidates.sort(key=lambda r: (not _is_core(r), -r.views))
+
+    # ★ 조회수 압도 항목 한 자리 보장 (2026-12-06 추가). 자세한 이유는
+    #   _promote_overwhelming의 설명 참고.
+    promoted = _promote_overwhelming(candidates, max_items)
+    promoted_id = promoted.post_id if promoted is not None else None
+    if promoted is not None:
+        _cutoff = [r for r in candidates if _is_core(r)][max_items - 1].views
+        logger.info(
+            "  조회수 압도로 한 자리 보장: %s회 '%s' (%s) - 마지막 핵심 자리 %s회의 %.1f배",
+            f"{promoted.views:,}",
+            promoted.title[:40],
+            promoted.field_name,
+            f"{_cutoff:,}",
+            promoted.views / _cutoff,
+        )
+        candidates.sort(
+            key=lambda r: (not (_is_core(r) or r.post_id == promoted_id), -r.views)
+        )
+
     skipped = len(candidates) - max_items if len(candidates) > max_items else 0
     candidates = candidates[:max_items]
     logger.info(
@@ -315,9 +331,15 @@ def run(
                     items = carried + items
         except (json.JSONDecodeError, KeyError):
             pass
+    # 지면 배열. 보장으로 올라온 항목도 핵심으로 본다 - 안 그러면 11,503회가
+    # 2,468회 뒤에 깔린다.
     items.sort(
         key=lambda it: (
-            not (CORE_TOPIC_RE.search(it["title"]) or it["field_name"] == "주택토지"),
+            not (
+                CORE_TOPIC_RE.search(it["title"])
+                or it["field_name"] == "주택토지"
+                or it["post_id"] == promoted_id
+            ),
             -it["views"],
         )
     )
