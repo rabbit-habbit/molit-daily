@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이번 주 핫한 국토부 정책 - 2026년 12월 19일 토요일</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7FAF7;
+    --text: #24302A;
+    --text-sub: #64716B;
+    --accent: #1B7A4B;
+    --accent-light: #E8F5EE;
+    --amber: #B45309;
+    --amber-light: #FFF7E6;
+    --border: #E2EAE4;
+    --card: #FFFFFF;
+    --rabbit-orange: #FF6B35;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    background: linear-gradient(135deg, #DCF2E4 0%, #BFE6CE 55%, #A5DBBC 100%);
+    padding: 40px 0 32px; position: relative; overflow: hidden;
+  }
+  header::before {
+    content: '🏗️'; position: absolute; bottom: 28px; right: 56px;
+    font-size: 64px; opacity: 0.25;
+  }
+  header::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--rabbit-orange));
+  }
+  .brand {
+    font-size: 12.5px; letter-spacing: 0.5px;
+    color: rgba(20,60,40,0.7); font-weight: 700;
+  }
+  h1 { font-size: 24px; font-weight: 800; margin-top: 8px; }
+  .header-date { color: rgba(20,60,40,0.75); font-size: 14px; margin-top: 4px; }
+  .header-note {
+    display:inline-block; margin-top: 14px; padding: 5px 12px;
+    background: rgba(255,255,255,0.65); border-radius: 999px;
+    font-size: 12.5px; color: #1F5138; font-weight: 600;
+  }
+
+  main { padding: 28px 0 12px; }
+
+  .intro {
+    background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 16px; padding: 20px 22px; margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .intro .intro-title { font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+  .intro p { margin-top: 6px; }
+  .intro .highlight { color: var(--accent); font-weight: 700; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(20,48,35,0.05);
+  }
+  .card-meta {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    font-size: 12px; color: var(--text-sub);
+  }
+  .chip {
+    padding: 2px 10px; border-radius: 999px; background: var(--accent-light);
+    color: var(--accent); font-weight: 600;
+  }
+  .chip.views { background: var(--amber-light); color: var(--amber); }
+  .chip.plain { background: #F1F4F1; color: var(--text-sub); font-weight: 500; }
+  .card h2 { font-size: 18px; font-weight: 700; line-height: 1.45; }
+  .one-liner {
+    margin-top: 8px; font-size: 14.5px; font-weight: 600; color: var(--accent);
+  }
+  .card p.body-para { margin-top: 12px; font-size: 14.5px; }
+
+  .kp-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px; margin-top: 16px;
+  }
+  .kp {
+    background: #F6F9F6; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kp .label { font-size: 11.5px; color: var(--text-sub); }
+  .kp .value { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+  .callout {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 13.5px;
+  }
+  .callout.idea { background: #FFF3EE; }
+  .callout b.tag { display:block; font-size: 12px; margin-bottom: 3px; }
+  .callout.idea b.tag { color: var(--rabbit-orange); }
+
+  .check-line {
+    margin-top: 12px; font-size: 13px; color: var(--amber);
+  }
+  .check-line b { font-weight: 700; }
+
+  .cta-row { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .cta {
+    display: inline-block; padding: 10px 18px; border-radius: 10px;
+    background: var(--accent); color: #fff !important; font-weight: 700;
+    font-size: 14px; text-decoration: none;
+  }
+  .cta:hover { opacity: 0.9; }
+  .cta-sub {
+    font-size: 13px; color: var(--text-sub); text-decoration: none; font-weight: 600;
+  }
+  .cta-sub:hover { text-decoration: underline; }
+
+  .empty {
+    text-align: center; padding: 48px 20px; color: var(--text-sub); font-size: 14px;
+  }
+
+  .promo {
+    margin-top: 28px; padding: 22px 24px; border-radius: 16px;
+    background: linear-gradient(135deg, #FFF3EE 0%, #FFE8DC 100%);
+    border: 1.5px solid var(--rabbit-orange); font-size: 14px;
+  }
+  .promo-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+  .promo-cta { text-align: center; margin-top: 16px; }
+  .promo .cta { background: var(--rabbit-orange); }
+
+  footer {
+    padding: 24px 0 48px; text-align: center;
+    font-size: 13px; color: var(--text-sub);
+  }
+  footer .logo-text { font-size: 16px; font-weight: 800; color: var(--text); }
+  footer p { margin-top: 8px; }
+  footer a { color: var(--rabbit-orange); font-weight: 700; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .disclaimer { opacity: 0.55; }
+  footer .attribution { margin-top: 16px; font-size: 10.5px; opacity: 0.4; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="brand">햇님이들을 위한 이번주 정책 브리핑</div>
+    <h1>🏗️ 이번 주 핫한 국토부 정책</h1>
+    <div class="header-date">2026년 12월 19일 토요일</div>
+    <div class="header-note">이번 주 화제 보도 5건</div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div class="intro">
+      <div class="intro-title">🐰 시작 전에, 햇님이들!</div>
+      <p>제가 항상 강조하는 거 기억하시죠? <span class="highlight">"정책은 꼭 원문으로 확인하세요."</span> 원문을 보는 습관을 길러야 내가 주체적으로 해석하는 힘이 생겨요! 기사 한 줄, 요약 한 장으로는 내 상황에 맞는 조건이나 예외가 안 보이거든요.</p>
+      <p>그래서 이 브리핑은 정답지가 아니라 <b>지도</b>예요. 아래에서 가닥만 잡고, 끌리는 소식은 <span class="highlight">[원문 읽기] 버튼으로 바로 국토부 보도자료를 직접</span> 보실 수 있어요 📄</p>
+    </div>
+    <article class="card">
+      <div class="card-meta">
+        <span class="chip">주택토지</span>
+        <span class="chip views">조회 3,794회</span>
+<span class="chip plain">주거복지정책과</span>        <span class="chip plain">2026-12-11</span>
+      </div>
+      <h2>주거복지사, 공인중개사도 이웃 지키는 복지 안전망 역할 수행한다</h2>
+<div class="one-liner">🏘️ 공인중개사·주거복지사가 위기가구 발굴 안전망으로 나서요</div>
+      <p class="body-para">복지부·국토부 등 6개 기관이 12/11 서울에서 MOU를 체결했어요. LH 전국 63개 주거복지센터 직원, 주거복지사, 공인중개사가 현장에서 경제적 어려움이나 고립 상황의 가구를 발견하면 &#39;복지위기 알림 앱&#39;으로 즉시 신고하는 체계예요.</p>
+
+      <div class="kp-grid">
+        <div class="kp">
+          <div class="label">참여 기관</div>
+          <div class="value">복지부·국토부·사보원·LH·주택관리공단·공인중개사협회 6개</div>
+        </div>
+        <div class="kp">
+          <div class="label">현장 거점</div>
+          <div class="value">LH 운영 전국 주거복지센터 63개</div>
+        </div>
+        <div class="kp">
+          <div class="label">주거복지사 배치</div>
+          <div class="value">500세대 이상 영구임대주택 111곳, 112명</div>
+        </div>
+        <div class="kp">
+          <div class="label">앱 신고 건수</div>
+          <div class="value">11월 말 기준 2.8만 건 (전년 대비 약 2.5배 증가)</div>
+        </div>
+      </div>
+
+      <div class="callout idea"><b class="tag">🐰 래빗해빛 해석</b>임대주택 단지나 중개사무소가 복지 신고 창구로 공식화됐다는 게 핵심이에요. 직접적인 집값 영향보다는, LH 임대주택 거주자라면 내 주변 안전망이 한 겹 두꺼워졌다고 보면 돼요.</div>
+      <div class="check-line">📌 <b>원문에서 확인!</b> 협약 기간(3년·연장 조건)과 복지위기 알림 앱 실제 이용 방법은 원문에서 확인하세요.</div>
+
+      <div class="cta-row">
+        <a class="cta" href="https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?lcmspage=1&id=95092725" target="_blank" rel="noopener">📄 원문 읽기</a>
+<a class="cta-sub" href="https://www.molit.go.kr/LCMS/DWN.jsp?fold=koreaNews/mobile/file&fileName=261211%28%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%29+%EC%A3%BC%EA%B1%B0%EB%B3%B5%EC%A7%80%EC%82%AC++%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EB%8F%84+%EC%9D%B4%EC%9B%83+%EC%A7%80%ED%82%A4%EB%8A%94+%EB%B3%B5%EC%A7%80+%EC%95%88%EC%A0%84%EB%A7%9D+%EC%97%AD%ED%95%A0+%EC%88%98%ED%96%89%ED%95%9C%EB%8B%A4%28%EC%A3%BC%EA%B1%B0%EB%B3%B5%EC%A7%80%EC%A0%95%EC%B1%85%EA%B3%BC%29.pdf" target="_blank" rel="noopener">PDF 내려받기 ↓</a>      </div>
+    </article>
+    <article class="card">
+      <div class="card-meta">
+        <span class="chip">주택토지</span>
+        <span class="chip views">조회 3,791회</span>
+<span class="chip plain">주택정비정책과</span>        <span class="chip plain">2026-12-15</span>
+      </div>
+      <h2>「도시정비법 시행령」 개정안 입법예고</h2>
+<div class="one-liner">🏗️ 재개발·재건축 속도 높이는 도시정비법 시행령 개정안 입법예고</div>
+      <p class="body-para">국토교통부가 정비사업의 도심 주택공급을 지원하기 위해 「도시정비법 시행령」 개정안을 12/16부터 1/25까지 입법예고했어요. 소형주택(전용 60㎡ 이하) 비중이 높은 단지의 공원·녹지 기준을 완화하고, 방재시설 매입 절차를 없애는 등 사업 속도를 높이는 내용이 담겼어요. 재개발 구역 세입자의 임대주택 입주 기회도 넓어져요.</p>
+
+      <div class="kp-grid">
+        <div class="kp">
+          <div class="label">입법예고 기간</div>
+          <div class="value">12/16 ~ 1/25</div>
+        </div>
+        <div class="kp">
+          <div class="label">소형주택 공원·녹지 기준 완화</div>
+          <div class="value">60㎡ 이하를 세대수 2/3 이상 공급 시, 세대당 3㎡ → 2㎡ (시행일부터 5년 한시)</div>
+        </div>
+        <div class="kp">
+          <div class="label">조합설립 동의 철회 통지 기한 단축</div>
+          <div class="value">인가 신청일 60일 전 → 30일 전</div>
+        </div>
+        <div class="kp">
+          <div class="label">방재시설 매입 절차</div>
+          <div class="value">유상 매입 → 무상 양도 (별도 협의 절차 폐지)</div>
+        </div>
+      </div>
+
+      <div class="callout idea"><b class="tag">🐰 래빗해빛 해석</b>이 개정안은 재개발·재건축 사업의 걸림돌을 하나씩 없애는 방향이에요. 소형주택 공급이 늘어나면 도심 내 1~2인 가구용 물량이 확대되는 흐름이라, 직장인 1인 가구의 내집마련 선택지가 조금 더 넓어질 수 있어요.</div>
+      <div class="check-line">📌 <b>원문에서 확인!</b> 완화 혜택에서 제외되는 사업장 조건(8/13 이전 인가 신청 여부 등)과 세입자 임대주택 공급 순서 기준을 원문에서 직접 확인해보세요.</div>
+
+      <div class="cta-row">
+        <a class="cta" href="https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?lcmspage=1&id=95092739" target="_blank" rel="noopener">📄 원문 읽기</a>
+<a class="cta-sub" href="https://www.molit.go.kr/LCMS/DWN.jsp?fold=koreaNews/mobile/file&fileName=261216%28%EC%A1%B0%EA%B0%84%29+%E3%80%8C%EB%8F%84%EC%8B%9C%EC%A0%95%EB%B9%84%EB%B2%95+%EC%8B%9C%ED%96%89%EB%A0%B9%E3%80%8D+%EA%B0%9C%EC%A0%95%EC%95%88+%EC%9E%85%EB%B2%95%EC%98%88%EA%B3%A0%28%EC%A3%BC%ED%83%9D%EC%A0%95%EB%B9%84%EC%A0%95%EC%B1%85%EA%B3%BC%29.pdf" target="_blank" rel="noopener">PDF 내려받기 ↓</a>      </div>
+    </article>
+    <article class="card">
+      <div class="card-meta">
+        <span class="chip">주택토지</span>
+        <span class="chip views">조회 3,461회</span>
+<span class="chip plain">부동산평가과</span>        <span class="chip plain">2026-12-15</span>
+      </div>
+      <h2>’27년 표준지·표준주택 공시가격(안), 16일부터 열람</h2>
+<div class="one-liner">🏠 내 집·땅 공시가격 오르나요? 열람 시작됐어요</div>
+      <p class="body-para">국토교통부가 2027년 기준 표준지(60만 필지)·표준주택(25만 호) 공시가격(안)을 12/16부터 공개했어요. 전국 평균 상승률은 표준지 3.64%, 표준주택 2.83%이며, 서울이 각각 5.37%·5.45%로 가장 많이 올랐죠. 시세반영률은 올해와 동일(표준지 65.5%, 표준주택 53.6%)하게 유지됐고, 1/22에 최종 공시될 예정이에요.</p>
+
+      <div class="kp-grid">
+        <div class="kp">
+          <div class="label">표준지 상승률</div>
+          <div class="value">전국 3.64% / 서울 5.37%</div>
+        </div>
+        <div class="kp">
+          <div class="label">표준주택 상승률</div>
+          <div class="value">전국 2.83% / 서울 5.45%</div>
+        </div>
+        <div class="kp">
+          <div class="label">의견 접수 마감</div>
+          <div class="value">1/4(월)까지 - 부동산공시가격알리미 온라인 제출 가능</div>
+        </div>
+        <div class="kp">
+          <div class="label">최종 공시 예정일</div>
+          <div class="value">1/22(금) 관보 공시, 3/12 조정공시</div>
+        </div>
+      </div>
+
+      <div class="callout idea"><b class="tag">🐰 래빗해빛 해석</b>공시가격은 재산세·종부세·건강보험료 등 각종 세금과 부담금의 기준이 돼요. 시세반영률이 동결된 덕에 세 부담 급등은 없겠지만, 서울·경기 집값 오름세가 반영된 만큼 해당 지역 보유자는 내년 고지서를 미리 가늠해 보는 게 좋아요.</div>
+      <div class="check-line">📌 <b>원문에서 확인!</b> 내 주소 공시가격 실제 금액과 시·도별 세부 변동률 표는 원문 참고표(참고2·3)와 부동산공시가격알리미(www.realtyprice.kr)에서 직접 확인해 보세요.</div>
+
+      <div class="cta-row">
+        <a class="cta" href="https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?lcmspage=1&id=95092737" target="_blank" rel="noopener">📄 원문 읽기</a>
+<a class="cta-sub" href="https://www.molit.go.kr/LCMS/DWN.jsp?fold=koreaNews/mobile/file&fileName=261216%28%EC%A1%B0%EA%B0%84%29+%E2%80%9927%EB%85%84+%ED%91%9C%EC%A4%80%EC%A7%80%C2%B7%ED%91%9C%EC%A4%80%EC%A3%BC%ED%83%9D+%EA%B3%B5%EC%8B%9C%EA%B0%80%EA%B2%A9%28%EC%95%88%29++16%EC%9D%BC%EB%B6%80%ED%84%B0+%EC%97%B4%EB%9E%8C%28%EB%B6%80%EB%8F%99%EC%82%B0%ED%8F%89%EA%B0%80%EA%B3%BC%29.pdf" target="_blank" rel="noopener">PDF 내려받기 ↓</a>      </div>
+    </article>
+    <article class="card">
+      <div class="card-meta">
+        <span class="chip">주택토지</span>
+        <span class="chip views">조회 2,424회</span>
+<span class="chip plain">주택기금과</span>        <span class="chip plain">2026-12-17</span>
+      </div>
+      <h2>안심신탁 월세도 받고 주택연금도 받으세요. 전월세 안심신탁-주택연금 연계, ’27.1.1일부터 시행</h2>
+<div class="one-liner">🏠 주택연금 받으면서 월세까지? 1/1부터 가능해요</div>
+      <p class="body-para">수도권에 주택연금 가입 중인 분이 집을 전월세 안심신탁으로 임대하고 비수도권으로 이주하면, 1/1부터 안심신탁 월수익과 주택연금을 동시에 받을 수 있어요. 보도자료 예시 기준(8.2억원 수도권 아파트, 76·72세 부부)으로 월 최대 463만원 수령이 가능하고, 주택연금만 받는 것보다 월 133만원 더 받는 구조예요. 12/17에 1호 계약이 체결됐고, 연계 신청은 1/1부터 전국 HUG 지사 또는 안심전세포털(khug.or.kr/jeonse)에서 할 수 있어요.</p>
+
+      <div class="kp-grid">
+        <div class="kp">
+          <div class="label">연계 시행일</div>
+          <div class="value">2027년 1/1</div>
+        </div>
+        <div class="kp">
+          <div class="label">예시 월 수령액</div>
+          <div class="value">안심신탁 189만원 + 주택연금 274만원 = 월 463만원</div>
+        </div>
+        <div class="kp">
+          <div class="label">안심신탁 약정수익률</div>
+          <div class="value">연 4.35% (26.11월 공고 기준)</div>
+        </div>
+        <div class="kp">
+          <div class="label">임대인 신청 현황</div>
+          <div class="value">12/16 기준 998건 접수, 1호 계약 12/17 체결</div>
+        </div>
+      </div>
+
+      <div class="callout idea"><b class="tag">🐰 래빗해빛 해석</b>부모님 세대 얘기처럼 들릴 수 있지만, 직장인 입장에서도 눈여겨볼 포인트가 있어요. 수도권 집주인이 지방으로 내려가면서 집을 내놓는 구조라, 수도권 전세 공급이 조금씩 늘어날 수 있거든요. 임차인 입장에선 HUG가 예치금을 직접 보관·반환하는 안심신탁 매물인지 꼭 확인해보는 게 좋아요.</div>
+      <div class="check-line">📌 <b>원문에서 확인!</b> 참여 요건 4가지(가입 순서·담보방식·주택소재·이주지역) 세부 조건과 신탁방식 가입자의 전환 절차를 원문 Q&A에서 확인해보세요.</div>
+
+      <div class="cta-row">
+        <a class="cta" href="https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?lcmspage=1&id=95092753" target="_blank" rel="noopener">📄 원문 읽기</a>
+<a class="cta-sub" href="https://www.molit.go.kr/LCMS/DWN.jsp?fold=koreaNews/mobile/file&fileName=261218%28%EC%A1%B0%EA%B0%84%29+%EC%95%88%EC%8B%AC%EC%8B%A0%ED%83%81+%EC%9B%94%EC%84%B8%EB%8F%84+%EB%B0%9B%EA%B3%A0+%EC%A3%BC%ED%83%9D%EC%97%B0%EA%B8%88%EB%8F%84+%EB%B0%9B%EC%9C%BC%EC%84%B8%EC%9A%94%28%EC%A3%BC%ED%83%9D%EA%B8%B0%EA%B8%88%EA%B3%BC%29.pdf" target="_blank" rel="noopener">PDF 내려받기 ↓</a>      </div>
+    </article>
+    <article class="card">
+      <div class="card-meta">
+        <span class="chip">주택토지</span>
+        <span class="chip views">조회 2,356회</span>
+<span class="chip plain">주거복지정책과</span>        <span class="chip plain">2026-12-15</span>
+      </div>
+      <h2>“내게 맞는 주거복지 정책, 한자리에서 만나세요” ··· 16일 「2026 대한민국 주거복지 페스타」 개최</h2>
+<div class="one-liner">🏠 매입임대·청년주거·전세사기 상담을 한자리에서 만났어요</div>
+      <p class="body-para">국토교통부가 12/16 서울 양재 aT센터에서 「2026 대한민국 주거복지 페스타」를 열었어요. 매입임대주택·청년주거 정책 안내부터 전세사기 예방·금융 상품 상담까지 한자리에서 제공됐고, 주거복지컨퍼런스는 12/16~17 양일간 진행됐어요.</p>
+
+      <div class="kp-grid">
+        <div class="kp">
+          <div class="label">행사 일시</div>
+          <div class="value">12/16(수) 오전 10시~오후 6시 (컨퍼런스는 12/17까지)</div>
+        </div>
+        <div class="kp">
+          <div class="label">장소</div>
+          <div class="value">서울 양재 aT센터 제2전시장</div>
+        </div>
+        <div class="kp">
+          <div class="label">주요 토론 주제</div>
+          <div class="value">주거안정플랜으로 그리는 2030년 주거복지의 미래 - 보편형 임대주택 방향·공공주택 공급 확대</div>
+        </div>
+        <div class="kp">
+          <div class="label">주관</div>
+          <div class="value">LH(한국토지주택공사), HUG(주택도시보증공사)</div>
+        </div>
+      </div>
+
+      <div class="callout idea"><b class="tag">🐰 래빗해빛 해석</b>이번 행사 자체는 이미 끝났지만, 토론회 주제인 '보편형 임대주택 방향과 공공주택 공급 확대'는 앞으로 나올 정책 방향을 가늠할 수 있는 신호예요. 무주택 직장인이라면 이 흐름을 눈여겨볼 만해요.</div>
+      <div class="check-line">📌 <b>원문에서 확인!</b> 원문에서 매입임대·청년주거 각 정책의 신청 자격과 지원 조건을 직접 확인해보세요.</div>
+
+      <div class="cta-row">
+        <a class="cta" href="https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?lcmspage=1&id=95092738" target="_blank" rel="noopener">📄 원문 읽기</a>
+<a class="cta-sub" href="https://www.molit.go.kr/LCMS/DWN.jsp?fold=koreaNews/mobile/file&fileName=261216%28%EC%A1%B0%EA%B0%84%29+%E3%80%8C2026+%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD+%EC%A3%BC%EA%B1%B0%EB%B3%B5%EC%A7%80+%ED%8E%98%EC%8A%A4%ED%83%80%E3%80%8D+%EA%B0%9C%EC%B5%9C%28%EC%A3%BC%EA%B1%B0%EB%B3%B5%EC%A7%80%EC%A0%95%EC%B1%85%EA%B3%BC%29.pdf" target="_blank" rel="noopener">PDF 내려받기 ↓</a>      </div>
+    </article>
+
+    <div class="promo">
+      <div class="promo-title">🌅 매일 아침이 더 궁금하다면?</div>
+      <p>이 국토부 브리핑은 매주 토요일 1회예요. 그런데 햇님이들, 경제 뉴스는 매일 아침 쏟아지잖아요.
+      그래서 드디어 열었습니다 - <b>출근 전 5분, 그날의 주요 경제뉴스를 래빗해빛 해석과 함께 보내드리는
+      「데일리 경제 브리핑」.</b> 지금 얼리버드로 가장 좋은 조건에 시작하실 수 있어요!</p>
+      <div class="promo-cta"><a class="cta" href="https://app.publr.co/channels/L2NoYW5uZWxzLzIzMDY0/B00001/posts/%ED%8F%AC%EC%8A%A4%ED%8A%B81-744579" target="_blank" rel="noopener">🐰 데일리경제 얼리버드 신청하기</a></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="logo-text">부자습관은 래빗해빛 🐰</div>
+    <p>햇님이들을 위한 이번주 국토부 정책 소식 🌞</p>
+    <p>
+      <a href="https://www.youtube.com/@rabbit._.habbit" target="_blank" rel="noopener">유튜브</a> ·
+      <a href="https://www.instagram.com/rabbit._.habbit/" target="_blank" rel="noopener">인스타그램</a>
+    </p>
+    <p class="disclaimer">본 보고서는 국토부 보도자료의 요약본이며, 투자 판단의 근거가 될 수 없습니다.</p>
+    <div class="attribution">출처: 국토교통부 보도자료 (공공누리 자유이용)</div>
+  </div>
+</footer>
+</body>
+</html>
