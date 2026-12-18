@@ -83,6 +83,25 @@ def _date_kr(dt: datetime) -> str:
 # ── state ───────────────────────────────────────────────────────────
 
 
+EDITORIAL_PATH = ROOT / "state" / "editorial.json"
+
+
+def load_editorial(date_str: str) -> dict:
+    """그날 발행분에 한해 대표가 지정한 강제 포함·제외 목록.
+
+    형식: {"YYYY-MM-DD": {"include": [{"post_id": "...", "field_name": "주택토지"}],
+                          "exclude": ["post_id", ...]}}
+    선별 기준(VIEW_THRESHOLD 등)은 건드리지 않고 그 날짜 한 번만 적용된다.
+    """
+    if not EDITORIAL_PATH.exists():
+        return {}
+    try:
+        return json.loads(EDITORIAL_PATH.read_text(encoding="utf-8")).get(date_str, {})
+    except json.JSONDecodeError:
+        logger.warning("editorial.json 손상 - 편집 지정 무시")
+        return {}
+
+
 def load_state() -> dict:
     if STATE_PATH.exists():
         try:
@@ -224,6 +243,36 @@ def run(
             key=lambda r: (not (_is_core(r) or r.post_id == promoted_id), -r.views)
         )
 
+    # ★ 편집 지정 (state/editorial.json, 날짜 한정). 목록에 안 뜨는 "[참고]"
+    #   자료나 기준 미달이라도 대표가 꼭 싣겠다고 한 글은 앞자리를 먼저 차지한다.
+    editorial = load_editorial(date_str)
+    excluded_ids = set(editorial.get("exclude", []))
+    pinned_ids: set[str] = set()
+    if excluded_ids:
+        for r in candidates:
+            if r.post_id in excluded_ids:
+                logger.info("  - 편집 제외: %s", r.title)
+        candidates = [r for r in candidates if r.post_id not in excluded_ids]
+    forced = []
+    for spec in editorial.get("include", []):
+        pid = str(spec["post_id"])
+        if pid in reported:
+            logger.info("  편집 포함 %s: 이미 보고됨 - 건너뜀", pid)
+            continue
+        row = next((r for r in rows if r.post_id == pid), None)
+        if row is None:
+            row = molit_client.fetch_row(session, pid, spec.get("field_name", ""))
+        if row is None:
+            logger.error("  편집 포함 %s: 상세 페이지를 읽지 못함 - 빠짐", pid)
+            continue
+        if not row.field_name and spec.get("field_name"):
+            row.field_name = spec["field_name"]
+        logger.info("  + 편집 포함: %s (조회 %s회)", row.title, f"{row.views:,}")
+        forced.append(row)
+        pinned_ids.add(pid)
+    if forced:
+        candidates = forced + [r for r in candidates if r.post_id not in pinned_ids]
+
     skipped = len(candidates) - max_items if len(candidates) > max_items else 0
     candidates = candidates[:max_items]
     logger.info(
@@ -250,6 +299,7 @@ def run(
                 if r.date >= min_date
                 and r.post_id not in reported
                 and r.post_id not in picked
+                and r.post_id not in excluded_ids
                 and not (exclude_re and exclude_re.search(r.title))
             ]
             pool.sort(key=lambda r: (not _is_core(r), -r.views))
@@ -335,6 +385,7 @@ def run(
     # 2,468회 뒤에 깔린다.
     items.sort(
         key=lambda it: (
+            it["post_id"] not in pinned_ids,
             not (
                 CORE_TOPIC_RE.search(it["title"])
                 or it["field_name"] == "주택토지"

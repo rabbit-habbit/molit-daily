@@ -196,6 +196,32 @@ def fetch_detail(session: requests.Session, post_id: str) -> PostDetail:
     return detail
 
 
+def fetch_row(session: requests.Session, post_id: str, field_name: str = "") -> Optional[PostRow]:
+    """목록에 안 뜨는 글(예: "[참고]" 자료)을 상세 페이지만으로 PostRow로 만든다.
+
+    국토부는 일부 참고자료를 보도자료 목록에 노출하지 않는다(2026-12-18
+    토지거래허가구역 연장 실측). 편집 지정(state/editorial.json)으로 넣을 때 쓴다.
+    분야는 상세 페이지에 없어서 호출자가 넘긴다.
+    """
+    r = _get(session, DTL_URL, params={"lcmspage": 1, "id": post_id})
+    raw = r.text
+    m = re.search(r"<!-- 제목 -->\s*<h4>(.*?)</h4>", raw, re.S)
+    reg = re.search(r"등록일</strong>\s*<span>(\d{4}-\d{2}-\d{2})", raw)
+    views = re.search(r"조회수</strong>\s*<span>([\d,]+)</span>", raw)
+    if not (m and reg):
+        logger.warning("fetch_row %s: 제목/등록일을 찾지 못함", post_id)
+        return None
+    title = " ".join(html_mod.unescape(re.sub(r"<[^>]+>", "", m.group(1))).split())
+    title = re.sub(r"^\[(참고|보도참고)\]\s*", "", title)
+    return PostRow(
+        post_id=post_id,
+        title=title,
+        field_name=field_name,
+        date=reg.group(1),
+        views=int(views.group(1).replace(",", "")) if views else 0,
+    )
+
+
 def download_pdf(session: requests.Session, url: str) -> Optional[bytes]:
     """첨부 PDF 다운로드. 실패하거나 너무 크면 None."""
     try:
