@@ -28,6 +28,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+try:
+    from pipeline.notify_publ import _dismiss_overlays
+except ImportError:  # python pipeline/notify_publ_article.py 직접 실행
+    from notify_publ import _dismiss_overlays
+
 load_dotenv(override=True)
 logger = logging.getLogger(__name__)
 
@@ -153,6 +158,7 @@ def _create_article(page, title: str, html_body: str, thumb: Path, cover: Path, 
     # 목록 → 새 글
     logger.info("아티클 목록 이동")
     page.goto(LIST_URL, wait_until="networkidle")
+    _dismiss_overlays(page)  # 그룹톡을 멈춘 공지 팝업이 여기도 덮는다 (12/14·12/19)
     page.wait_for_timeout(2_000)
 
     logger.info("'새 글 / Create Post' 클릭")
@@ -319,6 +325,7 @@ def _link_to_paid_catalog(page, article_title: str) -> None:
             "publ 콘솔 '수익창출 > 카탈로그'의 정책용 행 이름을 그대로 넣어주세요."
         )
     page.goto(MONETIZE_URL, wait_until="domcontentloaded", timeout=45_000)
+    _dismiss_overlays(page)  # 그룹톡을 멈춘 공지 팝업이 여기도 덮는다 (12/14·12/19)
     page.wait_for_timeout(2_500)
 
     # 행 hover → 우측 액션(Contents / 콘텐츠 관리) 노출
