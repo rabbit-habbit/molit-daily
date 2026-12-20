@@ -16,6 +16,10 @@ on:
         type: boolean
         required: false
         default: false
+      force:
+        description: '같은 제목 글이 이미 있어도 새로 등록 (기존 글은 지워주지 않음 - 지운 뒤 켤 것)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,9 +56,13 @@ jobs:
         run: python -m playwright install --with-deps chromium
 
       - name: Post brief as publ article
+        # 같은 제목 글이 이미 있으면 스크립트가 만들지 않고 초록으로 끝낸다
+        # (경제 12/4 중복 사고에서 가져온 검사). 유료 연결만 빠졌으면 link_only,
+        # 내용을 고쳐 다시 올릴 때만 기존 글을 지운 뒤 force.
         run: |
           EXTRA=""
           if [ "${{ inputs.link_only }}" = "true" ]; then EXTRA="--link-only"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then EXTRA="$EXTRA --force"; fi
           if [ -n "${{ inputs.date }}" ]; then
             python pipeline/notify_publ_article.py --date "${{ inputs.date }}" --no-session $EXTRA
           else

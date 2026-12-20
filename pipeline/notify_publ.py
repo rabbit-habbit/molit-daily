@@ -19,6 +19,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -36,8 +37,6 @@ DEFAULT_ROOM_URL = (
     "https://console.publ.biz/channels/L2NoYW5uZWxzLzIzMDY0"
     "/p-apps/D00003/chat/group/basic/rooms/bbe171db-83d3-42b1-8cc2-041d5dc0e395"
 )
-PAGES_BASE = "https://rabbit-habbit.github.io/molit-daily"
-
 KST = timezone(timedelta(hours=9))
 WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"]
 
@@ -47,8 +46,10 @@ def _kst_today_str() -> str:
 
 
 try:
+    from pipeline.signed_link import check_url as signed_link_check
     from pipeline.signed_link import signed_brief_url
 except ImportError:  # 스크립트 직접 실행 시 (python pipeline/notify_publ.py)
+    from signed_link import check_url as signed_link_check
     from signed_link import signed_brief_url
 
 
@@ -117,6 +118,46 @@ def _perform_login(page, email: str, password: str) -> None:
     if "login" in page.url.lower():
         raise RuntimeError(f"로그인 실패로 보임 · 현재 URL: {page.url}")
     logger.info("로그인 성공 → %s", page.url)
+
+
+def _sent_mark() -> str:
+    """발송 흔적 표식 문자열.
+
+    워크플로의 중복 검사가 런 로그에서 이 문자열을 찾는다. 통째로 적어두면
+    검사 스크립트 쪽에서도 같은 문제가 생기므로(런 로그에 스크립트가 그대로
+    찍힌다) 양쪽 모두 글자를 끊어서 다룬다. 바꿀 때는 publ-post.yml의
+    MARK 패턴도 같이 바꿀 것.
+    """
+    return "GROUPTALK" + "_SENT_MARK"
+
+
+def _verify_links(message: str) -> None:
+    """보낼 메시지 안의 서명 링크를 실제로 열어보고, 안 열리면 **안 보낸다.**
+
+    2026-12-14에 로컬 .env의 LINK_SIGN_KEY가 실제 키와 달라서 서명이 틀린
+    링크가 그룹톡으로 나갔다. 구독자가 누르자 "링크가 올바르지 않아요"(403)가
+    떴다. publ 그룹 채팅은 보낸 메시지를 지울 수도 고칠 수도 없다. 그래서
+    **안 보내고 멈추는 쪽이 싸다.** 못 보낸 것은 나중에 보낼 수 있지만,
+    잘못 보낸 것은 영영 남는다.
+
+    단, 네트워크가 안 되는 것(코드 0)은 서명이 틀린 것과 다르다. 그때는
+    경고만 남기고 보낸다. 워커가 잠깐 안 뜬다고 그날 치를 통째로 거를
+    수는 없다.
+    """
+    urls = re.findall(r"https://molit-proxy[^\s\"'<>]+", message)
+    for url in urls:
+        code, why = signed_link_check(url)
+        if code == 200:
+            logger.info("링크 확인: HTTP 200")
+            continue
+        if code == 0:
+            logger.warning("링크를 확인하지 못했다 (%s) - 그래도 보낸다", why)
+            continue
+        raise RuntimeError(
+            f"링크가 열리지 않아 보내지 않습니다: HTTP {code} ({why})\n  {url}\n"
+            "  LINK_SIGN_KEY가 실제 키와 다를 수 있습니다. "
+            "GitHub Actions가 만든 링크를 쓰세요."
+        )
 
 
 # publ이 콘솔에 공지 팝업을 띄우면 그 투명 레이어가 채팅 입력창 위를 덮는다.
@@ -205,6 +246,19 @@ def _send_message(page, room_url: str, message: str) -> None:
     except Exception:
         pass
 
+    # ★ 발송 흔적 표식. 다음 런의 중복 검사(.github/workflows/publ-post.yml의
+    #   "이번 호 이미 보냈는지 확인")가 런 로그에서 이 줄을 찾는다.
+    #
+    #   Enter를 누른 뒤로는 메시지가 **이미 나갔을 수 있다.** 그래서 뒤에서
+    #   무엇이 실패하든 표식을 먼저 남긴다. 2026-12-04에는 단계 결론만 보고
+    #   판정했는데, 메시지가 나간 **직후에** 죽은 런은 결론이 failure라
+    #   다음 런이 또 보낼 수 있었다.
+    #
+    #   표식의 뜻은 "보냈다"가 아니라 "보냈을 수 있다"다. Enter도 버튼도
+    #   안 먹은 날에는 거짓으로 남고, 그날 발송이 하루 밀린다. 그건
+    #   force=true로 복구된다. 두 번 보내는 쪽은 복구가 안 된다.
+    print(_sent_mark(), flush=True)
+
     # Enter가 안 먹으면 (일부 에디터는 Enter=줄바꿈) 버튼 클릭
     # 이미 전송됐으면 input이 비어있을 것
     remaining = input_box.input_value() if hasattr(input_box, "input_value") else ""
@@ -239,6 +293,9 @@ def post_daily(
         raise RuntimeError("PUBL_EMAIL / PUBL_PASSWORD 환경변수가 필요합니다.")
 
     room_url = room_url or os.environ.get("PUBL_ROOM_URL", DEFAULT_ROOM_URL)
+
+    # ★ 브라우저를 열기 전에 막는다. 한 번 보내면 못 지운다.
+    _verify_links(message)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)

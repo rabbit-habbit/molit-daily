@@ -45,7 +45,6 @@ KST = timezone(timedelta(hours=9))
 WEEKDAYS_KR = ["월", "화", "수", "목", "금", "토", "일"]
 
 STATE_PATH = ROOT / "state" / "reported.json"
-PAGES_BASE = "https://rabbit-habbit.github.io/molit-daily"
 
 # 기본값 — .env 또는 환경변수로 조정
 # (참고: 2026-07 기준 최근 6주 최고 조회수는 ~5,200회. 10,000으로 올리면

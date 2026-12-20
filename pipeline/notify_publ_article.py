@@ -153,12 +153,83 @@ def _perform_login(page, email: str, password: str) -> None:
     logger.info("로그인 성공 → %s", page.url)
 
 
-def _create_article(page, title: str, html_body: str, thumb: Path, cover: Path, dry_run: bool = False) -> None:
-    """새 아티클 생성 → 저장까지."""
+class AlreadyPosted(Exception):
+    """오늘 제목의 아티클이 이미 있어 생성을 거절했다.
+
+    실패가 아니라 "할 일이 이미 돼 있다"는 뜻이다. 2026-12-04에 같은 제목
+    글이 두 개 올라갔다 - 퍼블 에디터는 같은 제목을 덮어쓰지 않고 새로
+    만들기 때문에, 워크플로가 두 번 걸리면 글도 두 개가 된다. 대표님이
+    손으로 지워야 했다.
+    """
+
+
+def _count_articles_by_title(page, title: str) -> int:
+    """아티클 목록에서 해당 제목의 글 개수를 센다.
+
+    생성 성공을 URL로만 판정하면 거짓 성공이 난다. 2026-09-21에 실제로
+    저장이 실패했는데 URL은 목록(/posts)으로 넘어가 성공으로 처리됐고,
+    이어지는 유료 연결 단계가 오전에 발행된 **기존 글**을 제목으로 찾아
+    체크하면서 워크플로 전체가 성공으로 끝났다. 새 글은 없었다.
+    """
+    page.goto(LIST_URL, wait_until="networkidle")
+    page.wait_for_timeout(1_500)
+    # 그룹톡을 멈춰 세운 그 공지 팝업이 여기도 덮는다 (경제 12/14, 국토부 12/19).
+    # 늦게 그려지는 팝업이 있어 기다린 **뒤에** 치운다.
+    _dismiss_overlays(page)
+    try:
+        return page.get_by_text(title, exact=False).count()
+    except Exception:
+        try:
+            return page.content().count(title)
+        except Exception:
+            return -1
+
+
+def _create_article(
+    page,
+    title: str,
+    html_body: str,
+    thumb: Path,
+    cover: Path,
+    dry_run: bool = False,
+    force: bool = False,
+) -> None:
+    """새 아티클 생성 → 저장까지.
+
+    같은 제목 글이 이미 있으면 만들지 않고 AlreadyPosted를 올린다. 퍼블은
+    제목이 같아도 덮어쓰지 않고 새 글을 만든다 - 그래서 중복을 막는 책임이
+    여기 있다. force=True면 검사를 건너뛴다(12/3처럼 손으로 고쳐 다시
+    올리는 길). force는 **기존 글을 지워주지 않는다.**
+    """
     # 목록 → 새 글
     logger.info("아티클 목록 이동")
-    page.goto(LIST_URL, wait_until="networkidle")
-    _dismiss_overlays(page)  # 그룹톡을 멈춘 공지 팝업이 여기도 덮는다 (12/14·12/19)
+    before_count = _count_articles_by_title(page, title)
+    logger.info("생성 전 동일 제목 글: %d개", before_count)
+
+    # ★ 중복 생성 차단. before_count는 2026-09-21까지 성공 판정에만 쓰였고
+    #   거절에는 안 쓰였다. 그래서 12/4에 손으로 재실행했을 때 그대로 두 개가
+    #   만들어졌다. 세어놓고 안 쓴 것이 문제였다.
+    #
+    #   안전 방향은 "만들지 않는 쪽"이다. 못 만든 날은 눈에 띄고 --force로
+    #   복구되지만, 두 개 만든 날은 대표님이 손으로 지워야 한다. 그래서
+    #   셀 수 없었을 때(-1)도 만들지 않는다.
+    #
+    #   dry-run은 검사하지 않는다. 생성 버튼을 누르기 전에 돌아가므로 중복이
+    #   날 수 없고, 이미 발행된 날 렌더를 확인하려는 걸 막을 이유가 없다.
+    if not force and not dry_run:
+        if before_count < 0:
+            raise RuntimeError(
+                f"중복 검사를 못 했습니다 - 목록에서 '{title}' 글 수를 세지 "
+                "못했습니다. 안전을 위해 아티클을 만들지 않습니다. 퍼블 콘솔을 "
+                "직접 확인한 뒤, 오늘 글이 없다면 --force로 다시 실행하세요."
+            )
+        if before_count >= 1:
+            raise AlreadyPosted(
+                f"'{title}' 글이 이미 {before_count}개 있습니다. 중복을 막기 위해 "
+                "만들지 않았습니다. 유료 카테고리 연결만 빠졌다면 --link-only, "
+                "내용을 고쳐 새로 올리려면 기존 글을 지운 뒤 --force로 실행하세요."
+            )
+
     page.wait_for_timeout(2_000)
 
     logger.info("'새 글 / Create Post' 클릭")
@@ -309,7 +380,17 @@ def _create_article(page, title: str, html_body: str, thumb: Path, cover: Path, 
             f"발행 실패 · URL이 create 페이지 그대로: {page.url} · "
             f"스크린샷/텍스트/HTML: {dbg}"
         )
-    logger.info("✓ 발행 완료")
+    # ★ URL만으로는 부족하다. 목록에서 실제로 글이 늘었는지 확인한다.
+    after_count = _count_articles_by_title(page, title)
+    logger.info("생성 후 동일 제목 글: %d개 (생성 전 %d개)", after_count, before_count)
+    if before_count >= 0 and after_count >= 0 and after_count <= before_count:
+        page.screenshot(path=str(dbg / "create_not_increased.png"), full_page=True)
+        raise RuntimeError(
+            f"발행 실패 · 목록의 '{title}' 글이 {before_count}개에서 늘지 않았습니다 "
+            f"(현재 {after_count}개). URL은 {page.url} 로 이동했으나 저장되지 않았습니다. "
+            f"스크린샷: {dbg}"
+        )
+    logger.info("✓ 발행 완료 (목록에서 확인됨)")
 
 
 def _link_to_paid_catalog(page, article_title: str) -> None:
@@ -396,7 +477,9 @@ def post_article(
     use_session: bool = True,
     dry_run: bool = False,
     link_only: bool = False,
-) -> None:
+    force: bool = False,
+) -> bool:
+    """아티클 등록 + 유료 연결. 중복으로 건너뛰었으면 True를 돌려준다."""
     from playwright.sync_api import sync_playwright
 
     email = os.environ.get("PUBL_EMAIL")
@@ -443,7 +526,17 @@ def post_article(
                 _perform_login(page, email, password)
 
             if not link_only:
-                _create_article(page, title, html_body, thumb, cover, dry_run=dry_run)
+                try:
+                    _create_article(
+                        page, title, html_body, thumb, cover,
+                        dry_run=dry_run, force=force,
+                    )
+                except AlreadyPosted as exc:
+                    # 유료 카테고리 연결까지 다시 타면 안 된다. 이미 연결된
+                    # 글은 추가 모달 목록에 안 나와서 거기서 또 터진다.
+                    logger.warning("%s", exc)
+                    context.storage_state(path=str(SESSION_PATH))
+                    return True
 
             # dry-run이 아니면 유료 콘텐츠 카테고리에 연결
             if not dry_run:
@@ -455,6 +548,7 @@ def post_article(
 
             context.storage_state(path=str(SESSION_PATH))
             logger.info("세션 저장: %s", SESSION_PATH.name)
+            return False
         finally:
             browser.close()
 
@@ -469,6 +563,10 @@ if __name__ == "__main__":
     parser.add_argument("--headed", action="store_true")
     parser.add_argument("--dry-run", action="store_true", help="생성 버튼 누르지 않고 스크린샷만")
     parser.add_argument("--link-only", action="store_true", help="아티클 등록 skip · 유료 카테고리 연결만")
+    parser.add_argument(
+        "--force", action="store_true",
+        help="같은 제목 글이 이미 있어도 새로 등록 (중복 검사 건너뜀 · 기존 글은 지워주지 않음)",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -487,12 +585,19 @@ if __name__ == "__main__":
     if os.environ.get("PUBL_HEADLESS", "").lower() == "false":
         headless = False
 
-    post_article(
+    skipped = post_article(
         html_path=html_path, title=title, headless=headless,
         use_session=not args.no_session, dry_run=args.dry_run,
-        link_only=args.link_only,
+        link_only=args.link_only, force=args.force,
     )
-    if args.dry_run:
+    if skipped:
+        # 실패가 아니다. 할 일이 이미 돼 있어서 아무것도 하지 않은 것이므로
+        # 워크플로는 초록으로 끝낸다. 대신 이유를 요약에 띄운다.
+        msg = f"'{title}' 아티클이 이미 있어 등록하지 않았습니다 (중복 차단)"
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::notice title=아티클 중복 차단::{msg}", flush=True)
+        print(f"⏭  {msg}")
+    elif args.dry_run:
         print("🧪 DRY-RUN 완료")
     elif args.link_only:
         print("✅ 유료 카테고리 연결 완료")
