@@ -11,6 +11,11 @@ on:
         description: '발행일 YYYY-MM-DD (비우면 오늘 KST)'
         required: false
         default: ''
+      link_only:
+        description: '아티클 등록은 건너뛰고 유료 카탈로그 연결만 (이미 등록된 날 재시도용)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -48,10 +53,12 @@ jobs:
 
       - name: Post brief as publ article
         run: |
+          EXTRA=""
+          if [ "${{ inputs.link_only }}" = "true" ]; then EXTRA="--link-only"; fi
           if [ -n "${{ inputs.date }}" ]; then
-            python pipeline/notify_publ_article.py --date "${{ inputs.date }}" --no-session
+            python pipeline/notify_publ_article.py --date "${{ inputs.date }}" --no-session $EXTRA
           else
-            python pipeline/notify_publ_article.py --today --no-session
+            python pipeline/notify_publ_article.py --today --no-session $EXTRA
           fi
 
       - name: Upload debug artifact (on failure)
@@ -75,6 +82,6 @@ jobs:
         run: |
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           python pipeline/notify_kakao.py send \
-            --text "⚠️ 국토부 정책 브리핑 퍼블 아티클 실패 - 퍼블에 안 올라갔어요. 확인이 필요해요.
+            --text "⚠️ 국토부 정책 브리핑 퍼블 아티클 단계 실패 - 아티클 등록이나 유료 카탈로그 연결이 안 됐을 수 있어요. 확인이 필요해요.
           $RUN_URL" \
             --url "$RUN_URL" || echo "알림 발송도 실패"

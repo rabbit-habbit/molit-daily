@@ -325,8 +325,10 @@ def _link_to_paid_catalog(page, article_title: str) -> None:
             "publ 콘솔 '수익창출 > 카탈로그'의 정책용 행 이름을 그대로 넣어주세요."
         )
     page.goto(MONETIZE_URL, wait_until="domcontentloaded", timeout=45_000)
-    _dismiss_overlays(page)  # 그룹톡을 멈춘 공지 팝업이 여기도 덮는다 (12/14·12/19)
     page.wait_for_timeout(2_500)
+    # ★ 기다린 **뒤에** 치운다. 팝업이 늦게 그려져서 먼저 치우면 그대로 남는다
+    #   (경제 12/14, 국토부 12/20 재시도 모두 여기서 막혔다).
+    _dismiss_overlays(page)
 
     # 행 hover → 우측 액션(Contents / 콘텐츠 관리) 노출
     logger.info("카탈로그 행 hover: %s", CATALOG_ROW_LABEL)
@@ -339,7 +341,11 @@ def _link_to_paid_catalog(page, article_title: str) -> None:
         page.get_by_text("콘텐츠관리", exact=True)
     ).or_(page.get_by_text("Contents", exact=True)).first
     contents_link.wait_for(state="visible", timeout=10_000)
-    contents_link.click()
+    try:
+        contents_link.click(timeout=10_000)
+    except Exception:
+        _dismiss_overlays(page)
+        contents_link.click(force=True, timeout=10_000)
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(2_000)
 

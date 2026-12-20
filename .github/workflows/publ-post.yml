@@ -80,6 +80,6 @@ jobs:
         run: |
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           python pipeline/notify_kakao.py send \
-            --text "⚠️ 국토부 정책 브리핑 퍼블 그룹톡 실패 - 퍼블에 안 올라갔어요. 확인이 필요해요.
+            --text "⚠️ 국토부 정책 브리핑 퍼블 그룹톡 실패 - 그룹톡과 아티클이 안 올라갔어요. 확인이 필요해요.
           $RUN_URL" \
             --url "$RUN_URL" || echo "알림 발송도 실패"
